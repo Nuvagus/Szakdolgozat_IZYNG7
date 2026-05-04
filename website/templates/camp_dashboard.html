@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 fw-bold text-primary mb-0">Vezérlőpult</h2>
+    <div class="text-muted small">
+        <i class="bi bi-clock me-1"></i> Utolsó frissítés: {% now "Y.m.d H:i" %}
+    </div>
+</div>
+
+<!-- Key Metrics Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <div class="card-body position-relative p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase text-muted small fw-bold mb-1">Részvevők</p>
+                        <h3 class="fw-bold mb-0 text-dark">{{ stats.children }}</h3>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-2 rounded-circle text-primary">
+                        <i class="bi bi-people-fill fs-5"></i>
+                    </div>
+                </div>
+                <small class="text-success mt-2 d-block small"><i class="bi bi-arrow-up-short"></i> Aktív táborozók</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <div class="card-body p-3">
+                 <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase text-muted small fw-bold mb-1">Események</p>
+                        <h3 class="fw-bold mb-0 text-dark">{{ stats.events }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-2 rounded-circle text-warning">
+                        <i class="bi bi-calendar-event-fill fs-5"></i>
+                    </div>
+                 </div>
+                 <small class="text-muted mt-2 d-block small">Aktív és tervezett</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <div class="card-body p-3">
+                 <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase text-muted small fw-bold mb-1">Jelentkezések</p>
+                        <h3 class="fw-bold mb-0 text-dark">{{ stats.registrations }}</h3>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-2 rounded-circle text-info">
+                        <i class="bi bi-file-earmark-text-fill fs-5"></i>
+                    </div>
+                 </div>
+                 <small class="text-info mt-2 d-block small">Feldolgozás alatt: {{ stats.pending }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+            <div class="card-body p-3">
+                 <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-uppercase text-muted small fw-bold mb-1">Vezetők</p>
+                        <h3 class="fw-bold mb-0 text-dark">{{ stats.leaders }}</h3>
+                    </div>
+                    <div class="bg-secondary bg-opacity-10 p-2 rounded-circle text-secondary">
+                        <i class="bi bi-person-badge-fill fs-5"></i>
+                    </div>
+                 </div>
+                 <small class="text-muted mt-2 d-block small">Aktív segítők</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="row g-3">
+    <!-- Left Column: Primary Data -->
+    <div class="col-lg-8">
+        <!-- Event Chart -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3">Jelentkezők eseményenként</h6>
+                <div style="height: 200px;">
+                    <canvas id="eventsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Registrations -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-3 px-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Legfrissebb jelentkezések</h6>
+                <a href="{% url 'registrations' %}" class="btn btn-sm btn-link text-decoration-none">Összes</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-sm table-hover">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-3 border-0">Gyermek</th>
+                            <th class="border-0">Esemény</th>
+                            <th class="border-0">Státusz</th>
+                            <th class="text-end pe-3 border-0">Művelet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in recent_registrations %}
+                        <tr>
+                            <td class="ps-3 py-2">
+                                <span class="fw-bold d-block text-truncate" style="max-width: 150px;">{{ reg.registered_child.name1 }} {{ reg.registered_child.name2 }}</span>
+                                <small class="text-muted text-truncate" style="max-width: 150px;">{{ reg.parent.name1 }} {{ reg.parent.name2 }}</small>
+                            </td>
+                            <td class="py-2"><small class="text-truncate d-block" style="max-width: 120px;">{{ reg.event.name }}</small></td>
+                            <td class="py-2">
+                                {% if reg.status == 'approved' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle">Elfogadva</span>
+                                {% elif reg.status == 'pending' %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle">Folyamatban</span>
+                                {% elif reg.status == 'rejected' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle">Elutasítva</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3 py-2">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light border-0 py-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm">
+                                        <li><a class="dropdown-item small" href="{% url 'update_registration_status' reg.id 'approved' %}">Jóváhagyás</a></li>
+                                        <li><a class="dropdown-item small" href="{% url 'update_registration_status' reg.id 'rejected' %}">Elutasítás</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item small" href="{% url 'registration_detail' reg.id %}">Részletek</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-3 text-muted small">Nincs megjeleníthető adat.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Secondary Stats -->
+    <div class="col-lg-4">
+        <!-- Status Chart -->
+        <div class="card border-0 shadow-sm mb-3">
+             <div class="card-body p-3">
+                <h6 class="fw-bold mb-3 text-center">Jelentkezési arányok</h6>
+                <div class="d-flex justify-content-center" style="height: 180px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Age Chart -->
+         <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3 text-center">Korosztályok</h6>
+                <div class="d-flex justify-content-center" style="height: 200px;">
+                    <canvas id="ageChart"></canvas>
+                </div>
+            </div>
+         </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // --- Data from Django ---
+    const statusData = {{ stats.status_data|safe }}; // [approved, pending, rejected]
+    const eventLabels = {{ stats.event_labels|safe }};
+    const eventData = {{ stats.event_data|safe }};
+    const ageData = {{ stats.age_data|safe }}; // [0-5, 6-10, 11-14, 15+]
+
+    // --- Events Bar Chart ---
+    const ctxEvents = document.getElementById('eventsChart').getContext('2d');
+    new Chart(ctxEvents, {
+        type: 'bar',
+        data: {
+            labels: eventLabels,
+            datasets: [{
+                label: 'Jelentkezők száma',
+                data: eventData,
+                backgroundColor: '#58722F',
+                borderRadius: 8,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#D9DDB8' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // --- Status Doughnut Chart ---
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+            labels: ['Jóváhagyva', 'Függőben', 'Elutasítva'],
+            datasets: [{
+                data: statusData,
+                backgroundColor: [
+                    'rgba(88, 114, 47, 0.8)',
+                    'rgba(153, 101, 50, 0.8)',
+                    'rgba(229, 62, 62, 0.8)'
+                ],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            cutout: '70%',
+            responsive: true,
+            plugins: {
+                legend: { 
+                    display: true, 
+                    position: 'right',
+                    labels: { boxWidth: 10, font: { size: 10 } }
+                }
+            }
+        }
+    });
+
+    // --- Age Polar/Radar Chart ---
+    const ctxAge = document.getElementById('ageChart').getContext('2d');
+    new Chart(ctxAge, {
+        type: 'polarArea',
+        data: {
+            labels: ['0-5 év', '6-10 év', '11-14 év', '15+ év'],
+            datasets: [{
+                data: ageData,
+                backgroundColor: [
+                    'rgba(88, 114, 47, 0.75)',
+                    'rgba(153, 101, 50, 0.75)',
+                    'rgba(196, 167, 90, 0.75)',
+                    'rgba(200, 200, 162, 0.75)'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            responsive: true,
+            scales: {
+                r: {
+                    ticks: { display: false },
+                    grid: { color: '#D9DDB8' }
+                }
+            },
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

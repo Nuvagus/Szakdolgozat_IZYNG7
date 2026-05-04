@@ -1,0 +1,52 @@
+<nav class="navbar navbar-expand-lg camp-navbar">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'home' %}">Tábor CRM</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Kezdőlap</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'events_list' %}">Események</a></li>
+        {% if user.is_authenticated %}
+          {% if user.profile.role == "parent" %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'children_list' %}">Gyermekeim</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'registrations' %}">Jelentkezéseim</a>
+            </li>
+
+          {% elif user.profile.role == "leader" %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'applications' %}">Résztvevők</a>
+            </li>
+
+          {% elif user.profile.role == "camp_leader" %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'camp_dashboard' %}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'registrations' %}">Jelentkezések</a>
+            </li>
+          {% endif %}
+        {% endif %}
+        </li>
+      </ul>
+      <ul class="navbar-nav align-items-center">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <span class="navbar-text text-white me-3">
+              <strong>{{ user.username }}</strong>
+              {% if user.profile.role == "camp_leader" %}(Táborvezető){% elif user.profile.role == "leader" %}(Vezető){% elif user.profile.role == "parent" %}(Szülő){% endif %}
+            </span>
+          </li>
+          <li class="nav-item"><a class="btn btn-outline-light rounded-pill" href="{% url 'logout' %}">Kijelentkezés</a></li>
+        {% else %}
+          <li class="nav-item"><a class="btn btn-outline-light rounded-pill me-2" href="{% url 'login' %}">Bejelentkezés</a></li>
+          <li class="nav-item"><a class="btn btn-light rounded-pill" style="color: var(--primary-color); font-weight:700;" href="{% url 'register' %}">Regisztráció</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

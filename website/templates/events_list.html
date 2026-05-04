@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Eseményeink</h2>
+  {% if user.is_authenticated and user.profile.role == "camp_leader" %}
+    <a href="{% url 'add_event' %}" class="btn btn-primary rounded-pill">
+      <i class="bi bi-plus-circle me-2"></i>Új esemény
+    </a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm rounded-4 border-0 mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3">
+      <div class="col-md-4">
+        <label for="type" class="form-label">Esemény típusa</label>
+        <select name="type" id="type" class="form-select rounded-pill">
+          <option value="">Összes típus</option>
+          {% for type in event_types %}
+            <option value="{{ type }}" {% if type == selected_type %}selected{% endif %}>
+              {{ type }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="date_filter" class="form-label">Időszak</label>
+        <select name="date_filter" id="date_filter" class="form-select rounded-pill">
+          <option value="upcoming" {% if date_filter == 'upcoming' %}selected{% endif %}>Közelgő események</option>
+          <option value="past" {% if date_filter == 'past' %}selected{% endif %}>Korábbi események</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary rounded-pill w-100">
+          <i class="bi bi-filter me-2"></i>Szűrés
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for event in events %}
+  <div class="col-md-4">
+    <div class="card shadow-sm rounded-4 border-0 h-100 hover-shadow transition">
+      <div class="position-relative">
+        {% if event.image %}
+          <img src="{{ event.image.url }}" class="card-img-top rounded-top-4" 
+          alt="{{ event.name }}" style="height: 200px; object-fit: cover;">
+        {% else %}
+          <img src="https://via.placeholder.com/600x300?text=Esemény+kép" 
+          class="card-img-top rounded-top-4" style="height: 200px; object-fit: cover;">
+        {% endif %}
+        <div class="position-absolute top-0 end-0 m-3">
+          <span class="badge bg-primary rounded-pill">{{ event.type }}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <h5 class="card-title fw-bold">{{ event.name }}</h5>
+        <div class="mb-3">
+          <p class="card-text text-muted mb-1">
+            <i class="bi bi-calendar-event me-2"></i>{{ event.date|date:"Y.m.d H:i" }}
+          </p>
+          <p class="card-text text-muted mb-0">
+            <i class="bi bi-geo-alt me-2"></i>{{ event.location }}
+          </p>
+        </div>
+        <p class="card-text small">{{ event.description|truncatewords:20 }}</p>
+        <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-primary rounded-pill w-100">
+          <i class="bi bi-arrow-right me-2"></i>Részletek
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="alert alert-info rounded-4 text-center">
+      <i class="bi bi-calendar-x display-4 d-block mb-3"></i>
+      <h4>Nincs elérhető esemény</h4>
+      <p class="mb-0">A megadott szűrési feltételekkel nem található esemény.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hover-shadow {
+    transition: all 0.3s ease;
+  }
+  .hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+  }
+  .transition {
+    transition: all 0.3s ease;
+  }
+</style>
+{% endblock %}

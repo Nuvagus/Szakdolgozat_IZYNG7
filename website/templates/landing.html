@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero / Introduction Section -->
+<div class="row min-vh-50 align-items-center mb-5">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <h1 class="display-4 fw-bold text-primary mb-3">Üdvözöljük közösségünkben!</h1>
+        <p class="lead text-muted mb-4">
+            Táboraink és eseményeink célja, hogy biztonságos, inspiráló és természetközeli környezetet teremtsünk gyermekek és családok számára. Csatlakozzon hozzánk egy felejthetetlen élményért!
+        </p>
+        <div class="d-flex gap-3">
+            <a href="{% url 'events_list' %}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm">
+                Böngészés az események között
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                Csatlakozás
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 rounded-4 shadow-soft overflow-hidden">
+             <!-- If you have a specific hero image, replace the src below. Using a placeholder logic or the first event image -->
+             {% if gallery_events %}
+                <img src="{{ gallery_events.0.image.url }}" class="img-fluid w-100 object-fit-cover" style="height: 400px;" alt="Tábor hangulat">
+             {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 400px;">
+                    <i class="bi bi-image fs-1"></i>
+                    <span class="ms-2">Képek hamarosan...</span>
+                </div>
+             {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Scrollable Gallery Section -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 fw-bold text-dark">Eseményeink</h2>
+        <a href="{% url 'events_list' %}" class="text-decoration-none fw-bold text-primary small">
+            Összes esemény <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <!-- Scrolling Container -->
+    <div class="gallery-container">
+        <div class="d-flex gap-4 overflow-auto pb-4 px-2" style="scroll-behavior: smooth;">
+            {% for event in gallery_events %}
+                {% if event.image %}
+                <div class="flex-shrink-0" style="width: 300px;">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden gallery-card">
+                        <img src="{{ event.image.url }}" class="card-img-top object-fit-cover" style="height: 200px;" alt="{{ event.name }}">
+                        <div class="card-body">
+                            <h5 class="card-title h6 fw-bold mb-1">{{ event.name }}</h5>
+                            <p class="card-text text-muted small"><i class="bi bi-geo-alt-fill me-1"></i>{{ event.location }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Jelenleg nincsenek feltöltött képek a galériában.</p>
+                </div>
+            {% endfor %}
+            
+            <!-- "See More" Card -->
+            <div class="flex-shrink-0" style="width: 200px;">
+                <a href="{% url 'events_list' %}" class="card h-100 border-2 border-dashed border-secondary bg-transparent rounded-4 d-flex align-items-center justify-content-center text-decoration-none text-muted hover-bg-light">
+                    <div class="text-center">
+                        <i class="bi bi-grid fs-1 d-block mb-2"></i>
+                        <span class="fw-bold">Továbbiak</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom Scrollbar for Gallery */
+    .gallery-container .overflow-auto::-webkit-scrollbar {
+        height: 8px;
+    }
+    .gallery-container .overflow-auto::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    .gallery-container .overflow-auto::-webkit-scrollbar-thumb {
+        background: var(--secondary-color);
+        border-radius: 4px;
+    }
+    .gallery-container .overflow-auto::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-color);
+    }
+    
+    .gallery-card {
+        transition: transform 0.2s ease;
+    }
+    .gallery-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

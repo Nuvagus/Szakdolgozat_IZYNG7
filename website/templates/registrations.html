@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">Jelentkezések</h2>
+
+<div class="table-responsive shadow-sm rounded-4">
+  <table class="table table-bordered align-middle mb-0">
+    <thead class="table-warning">
+      <tr>
+        <th>#</th>
+        <th>Esemény</th>
+        <th>Gyerek</th>
+        <th>Szülő</th>
+        <th>Státusz</th>
+        <th>Dátum</th>
+        <th>Művelet</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ r.event.name }}</td>
+        <td>{{ r.registered_child.name1 }} {{ r.registered_child.name2 }}</td>
+        <td>{{ r.parent.name1 }} {{ r.parent.name2 }}</td>
+        <td>
+          {% if r.status == "approved" %}
+            <span class="badge bg-success">Jóváhagyva</span>
+          {% elif r.status == "pending" %}
+            <span class="badge bg-secondary">Függőben</span>
+          {% elif r.status == "rejected" %}
+            <span class="badge bg-danger">Elutasítva</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">{{ r.status }}</span>
+          {% endif %}
+        </td>
+        <td>{{ r.event.date|date:"Y.m.d H:i" }}</td>
+        <td>
+        {% if request.user.profile.role == "camp_leader" %}
+            <div class="btn-group">
+            <a href="{% url 'update_registration_status' r.id 'approved' %}" class="btn btn-sm btn-success rounded-pill">Elfogad</a>
+            <a href="{% url 'update_registration_status' r.id 'rejected' %}" class="btn btn-sm btn-danger rounded-pill">Elutasít</a>
+            </div>
+        {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center">Nincs rögzített jelentkezés.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

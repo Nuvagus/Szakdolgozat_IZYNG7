@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        {% if user.is_authenticated %}
+            <div class="alert alert-success text-center">
+                <h2>Sikeres bejelentkezés!</h2>
+            </div>
+        {% else %}
+            <div class="card shadow-md mt-4">
+                <div class="card-header border-0 pb-0 text-center">
+                    <h2 class="h3 mb-0">Bejelentkezés</h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% url 'login' %}">
+                        {% csrf_token %} 
+                        <div class="mb-4">
+                            <label for="username" class="form-label">Felhasználónév</label>
+                            <input type="text" class="form-control" name="username" id="username" placeholder="Pl. kissjanos" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Jelszó</label>
+                            <input type="password" class="form-control" name="password" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">Belépés</button>
+                    </form>
+                </div>
+                <div class="card-footer bg-transparent border-0 text-center pb-4 text-muted">
+                    <small>Nincs még fiókod? <a href="{% url 'register' %}" class="text-primary fw-bold">Regisztráció</a></small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

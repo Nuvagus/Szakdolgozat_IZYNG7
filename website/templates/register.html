@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-md mt-4">
+            <div class="card-header border-0 pb-0 text-center">
+                <h2 class="h3 mb-0">Regisztráció</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                          Kérlek, javítsd ki a hibákat:
+                          <ul class="mb-0 mt-2 small">
+                          {% for field in form %}
+                            {% if field.errors %}
+                              <li><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</li>
+                            {% endif %}
+                          {% endfor %}
+                          {% if form.non_field_errors %}
+                            <li>{{ form.non_field_errors|striptags }}</li>
+                          {% endif %}
+                          </ul>
+                          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+                    
+                    {{ form.as_p }}
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-3">Fiók létrehozása</button>
+                </form>
+            </div>
+            <div class="card-footer bg-transparent border-0 text-center pb-4 text-muted">
+                <small>Van már fiókod? <a href="{% url 'login' %}" class="text-primary fw-bold">Bejelentkezés</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

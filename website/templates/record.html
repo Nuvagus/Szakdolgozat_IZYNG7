@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <strong>{{ record.product }}</strong>
+  </div>
+  <div class="card-body">
+  <p class="card-text">
+    <strong>Érték (egység)</strong> - {{ record.value }} ({{ record.unit }}) <br><br>
+    <strong>Azonosító</strong> - {{ record.id }}<br>
+    <strong>Létrehozva</strong> - {{ record.created_at }}<br>
+    <strong>Frissítve</strong> - {{ record.updated_at }}<br>
+  </p>
+  </div>
+</div>
+
+
+
+<br>
+<a href="{% url 'parent_list' %}" class="btn btn-secondary">Vissza a rekordokhoz</a>
+<a href="{% url 'delete_record' record.id %}" class="btn btn-danger">Rekord törlése</a>
+<a href="{% url 'update_record' record.id %}" class="btn btn-secondary">Rekord módosítása</a>
+{% endblock %}

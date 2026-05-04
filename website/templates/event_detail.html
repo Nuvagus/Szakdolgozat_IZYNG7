@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow-lg rounded-4 border-0">
+  <div class="card-body">
+    <h2>{{ event.name }}</h2>
+    <p class="text-muted">{{ event.date|date:"Y.m.d H:i" }} – {{ event.location }}</p>
+    <p>{{ event.description }}</p>
+
+    <!-- Creative Google Map Integration -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 mt-4">
+        <div class="position-relative">
+            <div class="ratio ratio-21x9">
+                <iframe 
+                    src="https://maps.google.com/maps?q={{ event.location|urlencode }}&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+            <div class="position-absolute bottom-0 end-0 m-3">
+                <a href="https://www.google.com/maps/search/?api=1&query={{ event.location|urlencode }}" target="_blank" class="btn btn-light shadow-sm rounded-pill fw-bold">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Útvonaltervezés
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if is_past_event %}
+        <div class="alert alert-warning mt-4 rounded-4">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Ez az esemény már lezajlott, jelentkezés nem lehetséges.
+        </div>
+    {% elif user.is_authenticated %}
+      {% if user.profile.role == "parent" %}
+        <h4 class="mt-4">Gyermek regisztrálása erre az eseményre</h4>
+        <form method="POST" action="{% url 'register_for_event' event.id %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="child_id" class="form-label">Válaszd ki a gyermeket</label>
+            <select name="child_id" id="child_id" class="form-select">
+              {% for child in children %}
+                <option value="{{ child.id }}">{{ child.name1 }} {{ child.name2 }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary rounded-pill">Jelentkezés</button>
+        </form>
+      {% elif user.profile.role == "leader" or user.profile.role == "camp_leader" %}
+        <p class="alert alert-info mt-3">Vezetőként nem tudsz jelentkezni erre az eseményre.</p>
+      {% endif %}
+    {% else %}
+      <p class="mt-4">
+        <a href="{% url 'guest_registration' event.id %}" class="btn btn-outline-primary rounded-pill">
+          Jelentkezés regisztráció nélkül
+        </a>
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
